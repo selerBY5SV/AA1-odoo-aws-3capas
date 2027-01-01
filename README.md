@@ -1,5 +1,8 @@
 # AA1-odoo-aws-3capas
 Despliegue de Odoo 19 en AWS mediante una arquitectura de tres capas en alta disponibilidad.
+
+**Repositorio de GitHub:** [AA1-odoo-aws-3capas](https://github.com/selerBY5SV/AA1-odoo-aws-3capas)
+
 ## Fase 1. Análisis, diseño y documentación
 
 ### 1.1. Introducción y objetivos
