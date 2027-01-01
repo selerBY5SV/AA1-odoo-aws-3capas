@@ -12,7 +12,7 @@ Para solucionar este problema, se plantea migrar Odoo a AWS utilizando una arqui
 
 La infraestructura estará distribuida en dos zonas de disponibilidad para reducir el impacto de posibles fallos. También contará con un sistema de escalado automático que permitirá adaptar el número de servidores a la demanda de la aplicación.
 
-#### Objetivos
+#### <ins>Objetivos</ins>
 
 - Desplegar Odoo 19 en AWS utilizando Docker.
 - Diseñar una infraestructura basada en una arquitectura de tres capas.
@@ -24,13 +24,14 @@ La infraestructura estará distribuida en dos zonas de disponibilidad para reduc
 - Estimar el coste mensual de la infraestructura.
 - Realizar pruebas para comprobar su funcionamiento.
 
+
 ### 1.2. Arquitectura de tres capas
 
 Una arquitectura de tres capas consiste en separar una aplicación en tres partes, de forma que cada una se encargue de una función diferente.
 
 En lugar de tener toda la aplicación y sus datos en un mismo servidor, se reparten entre distintos recursos. Esto facilita el mantenimiento, mejora la seguridad y permite ampliar la infraestructura cuando sea necesario.
 
-#### Capa de presentación
+#### <ins>Capa de presentación</ins>
 
 Es la parte de la infraestructura con la que se comunican los usuarios desde Internet.
 
@@ -40,7 +41,7 @@ También se encuentran los recursos necesarios para gestionar las conexiones con
 
 Los usuarios accederán a Odoo a través del balanceador, sin conectarse directamente a los servidores donde está instalada la aplicación.
 
-#### Capa de aplicación
+#### <ins>Capa de aplicación</ins>
 
 Es la capa donde se ejecuta Odoo. Para ello, voy a utilizar instancias EC2 con Ubuntu y Docker.
 
@@ -50,7 +51,7 @@ El número de instancias estará controlado por un Auto Scaling Group. Si aument
 
 También se utilizará Amazon EFS para que todas las instancias de Odoo puedan acceder a los mismos archivos y sesiones.
 
-#### Capa de datos
+#### <ins>Capa de datos</ins>
 
 Es la capa donde se guarda la información de Odoo, como los productos, los clientes, las facturas y las ventas.
 
@@ -60,7 +61,7 @@ La base de datos estará configurada en modo Multi-AZ. Esto significa que habrá
 
 Esta capa estará en subredes privadas y solo permitirá conexiones desde los servidores de aplicación.
 
-#### Funcionamiento de la arquitectura
+#### <ins>Funcionamiento de la arquitectura</ins>
 
 Cuando un usuario entra en Odoo desde su navegador, la petición llega al balanceador de carga. El balanceador selecciona una de las instancias disponibles y le envía la petición.
 
@@ -68,11 +69,12 @@ Si Odoo necesita consultar o guardar información, se conecta a PostgreSQL. Si n
 
 Una vez procesada la petición, la respuesta vuelve al usuario a través del balanceador.
 
+
 ### 1.3. Comparación de arquitecturas
 
 Antes de diseñar la infraestructura, es importante conocer las diferencias entre una arquitectura monolítica, una de dos capas y una de tres capas.
 
-#### Arquitectura monolítica
+#### <ins>Arquitectura monolítica</ins>
 
 En este tipo de arquitectura, la aplicación, la base de datos y los archivos se encuentran en un mismo servidor.
 
@@ -93,7 +95,7 @@ Es la opción más sencilla y puede ser suficiente para una empresa pequeña que
 - Las tareas de mantenimiento pueden dejar la aplicación fuera de servicio.
 - Si no existen copias de seguridad, un fallo del almacenamiento puede provocar la pérdida de datos.
 
-#### Arquitectura de dos capas
+#### <ins>Arquitectura de dos capas</ins>
 
 En esta arquitectura se separa la aplicación de la base de datos.
 
@@ -113,7 +115,7 @@ Por ejemplo, Odoo podría estar instalado en una instancia EC2 y la base de dato
 - Si solo hay un servidor de aplicación y este falla, los usuarios no pueden acceder a Odoo.
 - No tiene por qué contar con balanceo de carga ni escalado automático.
 
-#### Arquitectura de tres capas
+#### <ins>Arquitectura de tres capas</ins>
 
 En esta arquitectura se separan la presentación, la aplicación y los datos.
 
@@ -135,7 +137,7 @@ En el diseño de este proyecto, los usuarios acceden a través de un balanceador
 - Requiere más conocimientos sobre redes y seguridad.
 - Hay más recursos que administrar y supervisar.
 
-#### Tabla comparativa
+#### <ins>Tabla comparativa</ins>
 
 | Característica | Monolítica | Dos capas | Tres capas (diseño propuesto) |
 |---|---|---|---|
@@ -149,7 +151,7 @@ En el diseño de este proyecto, los usuarios acceden a través de un balanceador
 | Escalado automático | No | No necesariamente | Sí |
 | Mantenimiento | Afecta a todo el servidor | Independiente por componentes | Independiente por capas |
 
-#### Elección de la arquitectura
+#### <ins>Elección de la arquitectura</ins>
 
 La arquitectura de tres capas es la que mejor se adapta a las necesidades de la empresa en este caso.
 
@@ -157,23 +159,24 @@ El principal problema de la instalación actual es que depende de un único serv
 
 Aunque esta arquitectura es más cara y requiere más trabajo de configuración, permite mejorar la disponibilidad de Odoo y adaptar la infraestructura si la empresa crece.
 
+
 ### 1.4. Componentes de la infraestructura
 
 Para llevar a cabo el proyecto voy a utilizar diferentes servicios de AWS. Cada uno cumple una función dentro de la infraestructura.
 
-#### Amazon VPC
+#### <ins>Amazon VPC</ins>
 
 Una VPC (Virtual Private Cloud) es una red virtual privada dentro de AWS.
 
 En ella voy a crear todos los recursos necesarios para el proyecto. Tendrá un rango de direcciones IP de 10.100.0.0/16, que se dividirá en varias subredes para organizar las tres capas.
 
-#### Zonas de disponibilidad (AZ)
+#### <ins>Zonas de disponibilidad (AZ)</ins>
 
 Las zonas de disponibilidad son ubicaciones independientes dentro de una misma región de AWS.
 
 Voy a repartir los recursos entre dos zonas de disponibilidad, A y B. De esta forma, un fallo en una de las zonas no tiene por qué afectar a toda la infraestructura.
 
-#### Subredes
+#### <ins>Subredes</ins>
 
 Las subredes sirven para dividir una red en partes más pequeñas y organizar mejor los recursos.
 
@@ -185,13 +188,13 @@ En este proyecto se crearán seis subredes:
 
 Cada capa tendrá una subred en cada zona de disponibilidad.
 
-#### Internet Gateway (IGW)
+#### <ins>Internet Gateway (IGW)</ins>
 
 El Internet Gateway permite conectar la VPC con Internet.
 
 Las subredes públicas tendrán una ruta hacia este componente. Esto permitirá que los recursos públicos puedan comunicarse con Internet, siempre que tengan la configuración de red y seguridad necesaria.
 
-#### NAT Gateway
+#### <ins>NAT Gateway</ins>
 
 El NAT Gateway sirve para que los servidores privados puedan conectarse a Internet sin estar expuestos directamente.
 
@@ -199,7 +202,7 @@ En mi caso, lo necesito para que las instancias de Odoo puedan instalar paquetes
 
 Voy a utilizar un único NAT Gateway en la subred pública de la zona A para reducir costes. El inconveniente es que, si falla este componente o su zona de disponibilidad, los servidores privados pueden perder su salida a Internet.
 
-#### Bastion Host
+#### <ins>Bastion Host</ins>
 
 El Bastion Host es un servidor que sirve como punto de acceso a las instancias privadas.
 
@@ -207,7 +210,7 @@ Como los servidores de Odoo no tendrán una IP pública, utilizaré el bastion p
 
 Estará situado en una subred pública y solo permitirá conexiones SSH desde mi IP pública.
 
-#### Application Load Balancer (ALB)
+#### <ins>Application Load Balancer (ALB)</ins>
 
 El ALB es un balanceador de carga que recibe las peticiones de los usuarios y las reparte entre las instancias de Odoo.
 
@@ -215,7 +218,7 @@ Estará asociado a las dos subredes públicas y permitirá que los usuarios acce
 
 Si una instancia falla y las demás están disponibles, el balanceador enviará las peticiones a las que funcionan correctamente.
 
-#### Target Group
+#### <ins>Target Group</ins>
 
 El Target Group es el grupo de servidores al que el balanceador puede enviar las peticiones.
 
@@ -225,7 +228,7 @@ Para comprobar el estado de cada instancia se utilizarán los health checks. Est
 
 Así, el balanceador podrá detectar qué instancias están funcionando correctamente.
 
-#### Launch Template
+#### <ins>Launch Template</ins>
 
 El Launch Template es una plantilla que guarda la configuración necesaria para crear una instancia EC2.
 
@@ -233,7 +236,7 @@ En ella se indicará el sistema operativo, el tipo de instancia, el grupo de seg
 
 Esto permite crear nuevas instancias de Odoo sin tener que configurarlas manualmente cada vez.
 
-#### Auto Scaling Group (ASG)
+#### <ins>Auto Scaling Group (ASG)</ins>
 
 El Auto Scaling Group se encarga de gestionar el número de instancias EC2.
 
@@ -241,7 +244,7 @@ Si aumenta la carga de trabajo, puede crear nuevas instancias. Si disminuye, pue
 
 También permite sustituir las instancias que fallen y repartir los servidores entre las dos zonas de disponibilidad.
 
-#### Amazon EC2
+#### <ins>Amazon EC2</ins>
 
 Amazon EC2 es un servicio que permite crear servidores virtuales en AWS.
 
@@ -249,7 +252,7 @@ Voy a utilizar instancias EC2 con Ubuntu para ejecutar Odoo mediante Docker. Est
 
 También utilizaré una instancia EC2 como Bastion Host, situada en una subred pública.
 
-#### Docker
+#### <ins>Docker</ins>
 
 Docker permite ejecutar aplicaciones dentro de contenedores.
 
@@ -257,7 +260,7 @@ En este proyecto voy a utilizar la imagen oficial de Odoo 19 (odoo:19.0), de for
 
 Esto facilita la instalación de Odoo y permite crear nuevos servidores con la misma configuración.
 
-#### Amazon EFS
+#### <ins>Amazon EFS</ins>
 
 Amazon EFS (Elastic File System) es un sistema de almacenamiento de archivos que puede ser utilizado por varias instancias al mismo tiempo.
 
@@ -265,7 +268,7 @@ Lo utilizaré para guardar los archivos adjuntos y las sesiones de Odoo. Este al
 
 De esta forma, si se elimina una instancia de Odoo, los archivos seguirán estando disponibles para las demás.
 
-#### Amazon RDS for PostgreSQL Multi-AZ
+#### <ins>Amazon RDS for PostgreSQL Multi-AZ</ins>
 
 Amazon RDS es un servicio que permite utilizar bases de datos sin tener que instalar y administrar manualmente el servidor de base de datos.
 
@@ -277,7 +280,7 @@ Los datos se replicarán de forma síncrona entre ambas. Si falla la instancia p
 
 La base de datos estará en subredes privadas y solo permitirá conexiones desde las instancias de Odoo.
 
-#### Security Groups
+#### <ins>Security Groups</ins>
 
 Los Security Groups funcionan como cortafuegos virtuales que controlan las conexiones de entrada y salida de los recursos de AWS.
 
@@ -293,13 +296,259 @@ Cada grupo permitirá únicamente las conexiones necesarias.
 
 Por ejemplo, la base de datos solo aceptará conexiones desde el grupo de seguridad de las instancias de Odoo. Así, aunque se creen nuevas instancias mediante el Auto Scaling Group, no será necesario modificar las reglas cada vez.
 
+
 ### 1.5. Diagrama de la arquitectura
+
+Para representar la infraestructura he utilizado Draw.io. En el diagrama se pueden ver los servicios de AWS que voy a utilizar, su distribución en las dos zonas de disponibilidad y las conexiones entre ellos.
+
+He separado la infraestructura en tres capas: presentación, aplicación y datos. También he utilizado diferentes colores para distinguir las conexiones y he indicado los puertos, los grupos de seguridad y las tablas de rutas.
+
+![Arquitectura de tres capas de Odoo 19 en AWS](diagramaarquitectura-odoo-aws.drawio/arquitectura-odoo-aws.png)
+
+[Diagrama original de Draw.io](diagramaarquitectura-odoo-aws.drawio/arquitectura-odoo-aws.drawio)
+
+
+#### <ins>Funcionamiento de la arquitectura</ins>
+
+Cuando un usuario quiere acceder a Odoo desde Internet, su petición llega al Application Load Balancer a través del puerto 80. El balanceador se encarga de repartir las peticiones entre las instancias EC2 que estén disponibles y funcionando correctamente.
+
+Estas instancias se encuentran en subredes privadas y ejecutan Odoo 19 mediante Docker. Al no tener una IP pública, los usuarios no pueden acceder directamente a ellas.
+
+Las dos instancias utilizan el mismo sistema de archivos EFS y la misma base de datos PostgreSQL. De esta manera, independientemente de la instancia que atienda al usuario, este podrá acceder a la misma información y a los mismos archivos.
+
+Para administrar las instancias EC2 utilizaré el Bastion Host, que me permitirá conectarme por SSH sin necesidad de exponer los servidores de Odoo a Internet.
+
+Por otro lado, las instancias privadas podrán descargar actualizaciones y paquetes mediante el NAT Gateway, mientras que las subredes de datos permanecerán aisladas de Internet.
+
+#### <ins>Alta disponibilidad de la arquitectura</ins>
+
+He distribuido los recursos entre dos zonas de disponibilidad para reducir el riesgo de que un fallo deje toda la aplicación fuera de servicio.
+
+Si una instancia EC2 deja de funcionar, el balanceador dejará de enviarle peticiones y el Auto Scaling Group se encargará de crear otra para sustituirla.
+
+En el caso de la base de datos, si falla la instancia principal, RDS podrá utilizar la instancia de respaldo situada en la otra zona de disponibilidad.
+
+Una limitación de este diseño es que solo dispone de un NAT Gateway en la zona A. Si esta zona falla, las instancias privadas podrían perder su salida a Internet. Aun así, he mantenido esta configuración para reducir el coste de la infraestructura.
+
 
 ### 1.6. Plan de direccionamiento y tablas de rutas
 
+Para organizar la red voy a utilizar una VPC llamada `odoo-vpc` con el rango de direcciones IP `10.100.0.0/16`.
+
+Dentro de esta VPC voy a crear seis subredes, repartidas entre dos zonas de disponibilidad. Cada zona tendrá una subred pública, una privada de aplicación y otra privada de datos.
+
+He elegido esta distribución para separar los recursos según su función y evitar que toda la infraestructura dependa de una única zona de disponibilidad.
+
+#### <ins>Plan de direccionamiento</ins>
+
+| Nombre de la subred | CIDR | Zona | Tipo | Recursos |
+|---|---|---|---|---|
+| odoo-public-a | 10.100.1.0/24 | A | Pública | ALB, NAT Gateway y Bastion Host |
+| odoo-public-b | 10.100.2.0/24 | B | Pública | ALB |
+| odoo-app-a | 10.100.3.0/24 | A | Privada de aplicación | EC2 de Odoo y EFS Mount Target A |
+| odoo-app-b | 10.100.4.0/24 | B | Privada de aplicación | EC2 de Odoo y EFS Mount Target B |
+| odoo-data-a | 10.100.5.0/24 | A | Privada de datos | RDS Primary |
+| odoo-data-b | 10.100.6.0/24 | B | Privada de datos | RDS Standby |
+
+El rango /16 de la VPC permite disponer de un espacio de direcciones bastante amplio. Para cada subred utilizaré un rango /24, que dispone de 256 direcciones IP, de las cuales AWS reserva cinco, dejando 251 disponibles.
+
+Con esta distribución, cada subred tiene su propio rango de direcciones y no se producen solapamientos. Además, queda espacio disponible dentro de la VPC por si en un futuro fuese necesario crear más subredes.
+
+También activaré la resolución DNS y los nombres de host DNS de la VPC, ya que serán necesarios para acceder a servicios como EFS mediante su nombre DNS.
+
+#### <ins>Tablas de rutas</ins>
+
+Las tablas de rutas sirven para indicar hacia dónde se debe enviar el tráfico de red dependiendo de su destino.
+
+En lugar de crear una tabla diferente para cada subred, voy a utilizar tres tablas de rutas, una para cada tipo de subred.
+
+| Tabla de rutas | Destino | Siguiente salto |
+|---|---|---|
+| odoo-rt-public | 10.100.0.0/16 | Local |
+| odoo-rt-public | 0.0.0.0/0 | Internet Gateway |
+| odoo-rt-app | 10.100.0.0/16 | Local |
+| odoo-rt-app | 0.0.0.0/0 | NAT Gateway |
+| odoo-rt-data | 10.100.0.0/16 | Local |
+
+Cada tabla estará asociada a las siguientes subredes:
+
+| Tabla de rutas | Subredes asociadas |
+|---|---|
+| odoo-rt-public | odoo-public-a y odoo-public-b |
+| odoo-rt-app | odoo-app-a y odoo-app-b |
+| odoo-rt-data | odoo-data-a y odoo-data-b |
+
+La ruta local permite que los recursos de las distintas subredes puedan comunicarse dentro de la VPC, siempre que los grupos de seguridad permitan esas conexiones.
+
+La ruta 0.0.0.0/0 indica qué camino debe seguir el tráfico cuando su destino no coincide con otra ruta más específica.
+
+#### <ins>Justificación de las rutas</ins>
+
+**Subredes públicas**
+
+Las subredes públicas tendrán una ruta hacia el Internet Gateway. Esto permitirá que los recursos que necesiten comunicarse directamente con Internet puedan hacerlo si disponen de la configuración y los permisos necesarios.
+
+En estas subredes estarán el balanceador, el NAT Gateway y el Bastion Host.
+
+**Subredes privadas de aplicación**
+
+Las instancias EC2 de Odoo no tendrán IP pública, pero necesitarán conectarse a Internet para descargar paquetes, imágenes de Docker y actualizaciones.
+
+Para ello utilizaré el NAT Gateway, que permitirá realizar conexiones hacia Internet sin exponer directamente las instancias EC2.
+
+El NAT Gateway estará situado en la subred pública de la zona A y tendrá una Elastic IP.
+
+**Subredes privadas de datos**
+
+Las subredes de datos solo tendrán la ruta local. No tendrán ninguna ruta por defecto hacia Internet, ya que la base de datos no necesita estar expuesta al exterior.
+
+Las instancias de Odoo podrán comunicarse con RDS a través de la red privada de la VPC.
+
+#### <ins>Limitaciones del diseño</ins>
+
+Aunque la infraestructura estará repartida entre dos zonas de disponibilidad, utilizaré un único NAT Gateway para reducir los costes.
+
+El inconveniente es que, si falla la zona A, las instancias de la zona B podrían perder su salida a Internet.
+
+Una posible mejora en el futuro sería instalar un NAT Gateway en cada zona de disponibilidad, aunque esto aumentaría el coste mensual de la infraestructura.
+
+
 ### 1.7. Grupos de seguridad
 
+Para controlar las conexiones entre los diferentes recursos de AWS voy a crear cinco grupos de seguridad.
+
+La idea es permitir únicamente las conexiones necesarias para que funcione Odoo y evitar que los servidores privados y la base de datos estén expuestos directamente a Internet.
+
+#### <ins>Reglas de entrada</ins>
+
+| Grupo de seguridad | Recurso | Tipo de conexión | Puerto | Origen |
+|---|---|---|---|---|
+| SG-ALB | Application Load Balancer | HTTP | 80 | 0.0.0.0/0 |
+| SG-Bastion | Bastion Host | SSH | 22 | Mi IP pública (/32) |
+| SG-EC2 | EC2 de Odoo | HTTP | 80 | SG-ALB |
+| SG-EC2 | EC2 de Odoo | SSH | 22 | SG-Bastion |
+| SG-EFS | Puntos de montaje de EFS | NFS | 2049 | SG-EC2 |
+| SG-Postgres | Amazon RDS | PostgreSQL | 5432 | SG-EC2 |
+
+#### <ins>Justificación de las reglas</ins>
+
+**SG-ALB**
+
+Permitirá las conexiones HTTP desde cualquier dirección IP a través del puerto 80. Esto es necesario porque el balanceador será el punto de entrada de los usuarios a Odoo desde Internet.
+
+**SG-Bastion**
+
+Solo permitirá conexiones SSH desde mi IP pública a través del puerto 22. De esta forma, podré administrar los servidores privados sin permitir que cualquier persona pueda conectarse al Bastion Host.
+
+**SG-EC2**
+
+Permitirá dos tipos de conexiones. Por un lado, las peticiones HTTP que lleguen desde el balanceador a través del puerto 80. Por otro lado, las conexiones SSH que procedan del Bastion Host a través del puerto 22.
+
+Así, los usuarios tendrán que pasar por el balanceador para acceder a Odoo y las tareas de administración se realizarán a través del Bastion Host.
+
+**SG-EFS**
+
+Permitirá que las instancias de Odoo puedan acceder al sistema de archivos compartido mediante el protocolo NFS, que utiliza el puerto 2049.
+
+No será necesario permitir conexiones desde otros recursos, ya que serán las instancias de Odoo las que necesiten acceder a estos archivos.
+
+**SG-Postgres**
+
+Permitirá las conexiones a la base de datos PostgreSQL a través del puerto 5432 únicamente desde las instancias de Odoo.
+
+De esta forma, la base de datos no aceptará conexiones directas desde Internet ni desde otros recursos que no tengan los permisos necesarios.
+
+#### <ins>Uso de grupos de seguridad como origen</ins>
+
+Para las conexiones internas voy a utilizar los propios grupos de seguridad como origen de las reglas, en lugar de indicar las direcciones IP de cada servidor.
+
+Esto es especialmente útil en esta infraestructura porque el Auto Scaling Group puede crear y eliminar instancias EC2 de forma automática.
+
+Si utilizase direcciones IP concretas, tendría que modificar las reglas cada vez que se crease una nueva instancia. Al utilizar grupos de seguridad, las nuevas instancias tendrán los permisos necesarios siempre que estén asociadas al grupo correspondiente.
+
+#### <ins>Reglas de salida</ins>
+
+En principio mantendré las reglas de salida que AWS configura por defecto, que permiten todo el tráfico saliente.
+
+Esto facilitará la comunicación entre los servicios y permitirá que las instancias de Odoo puedan descargar los paquetes y las imágenes de Docker necesarios para su instalación.
+
+Los grupos de seguridad son stateful, lo que significa que permiten automáticamente el tráfico de respuesta de una conexión autorizada, sin necesidad de crear una regla específica para esa respuesta.
+
+#### <ins>Posibles mejoras de seguridad</ins>
+
+Para este proyecto utilizaré HTTP a través del puerto 80, tal y como está planteado en el diseño de la infraestructura.
+
+En un entorno real de producción sería recomendable utilizar HTTPS a través del puerto 443 para cifrar la información que se intercambia entre los usuarios y Odoo.
+
+También sería conveniente revisar las reglas de salida y limitarlas a las conexiones necesarias una vez que la infraestructura esté funcionando correctamente.
+
+
 ### 1.8. Persistencia de datos
+
+Uno de los problemas que tendría esta arquitectura si guardase todos los datos dentro de las instancias EC2 es que estos podrían perderse cuando se eliminase o sustituyese una instancia.
+
+Además, si cada servidor de Odoo tuviese sus propios archivos y su propia base de datos, los usuarios podrían encontrarse con información diferente dependiendo del servidor al que les enviase el balanceador.
+
+Para evitar estos problemas voy a utilizar Amazon EFS y Amazon RDS, separando el almacenamiento de los datos de los servidores que ejecutan Odoo.
+
+#### <ins>Almacenamiento de archivos mediante Amazon EFS</ins>
+
+Amazon EFS será el sistema de archivos compartido entre todas las instancias de Odoo.
+
+En él se guardarán los archivos adjuntos, documentos y sesiones de los usuarios. Este almacenamiento estará disponible en el directorio /var/lib/odoo del contenedor.
+
+Voy a crear un punto de montaje de EFS en cada una de las subredes privadas de aplicación. Aunque existan dos puntos de montaje, ambos permitirán acceder al mismo sistema de archivos.
+
+De esta forma, todas las instancias podrán acceder a los mismos documentos, independientemente de la zona de disponibilidad en la que se encuentren.
+
+Por ejemplo, si un usuario adjunta un documento a una factura desde una instancia de Odoo, podrá seguir accediendo a ese documento aunque su siguiente petición sea atendida por otra instancia.
+
+#### <ins>Almacenamiento de la base de datos mediante Amazon RDS</ins>
+
+Amazon RDS se encargará de almacenar la base de datos PostgreSQL utilizada por Odoo.
+
+En ella se guardará la información relacionada con los clientes, productos, facturas, pedidos, ventas y demás registros de la aplicación.
+
+Todas las instancias de Odoo se conectarán a la misma base de datos mediante el endpoint de RDS.
+
+La configuración será Multi-AZ, con una instancia principal y otra de respaldo situada en una zona de disponibilidad diferente.
+
+Los datos se replicarán de forma síncrona entre ambas instancias. Si falla la principal, AWS podrá realizar un failover y convertir la instancia de respaldo en la nueva principal.
+
+El endpoint de conexión seguirá siendo el mismo, por lo que no será necesario cambiar manualmente la configuración de Odoo. Durante este proceso puede producirse una breve interrupción del servicio.
+
+#### <ins>Comparación con el almacenamiento local</ins>
+
+| Característica | Almacenamiento local en EC2 | Amazon EFS | Amazon RDS |
+|---|---|---|---|
+| Información almacenada | Archivos y datos locales | Archivos y sesiones | Base de datos |
+| Acceso desde varias instancias | No de forma compartida por defecto | Sí | Sí |
+| Independencia de las instancias de Odoo | No necesariamente | Sí | Sí |
+| Disponibilidad entre zonas | No por defecto | Sí, con EFS Regional | Sí, con Multi-AZ |
+| Escalado de los servidores de Odoo | Más complicado | Compatible | Compatible |
+| Gestión del almacenamiento | Manual | Gestionada por AWS | Gestionada por AWS |
+
+Aunque el almacenamiento local de una instancia EC2 puede ser suficiente para una instalación sencilla, no es la mejor opción para una arquitectura en la que los servidores se crean y eliminan automáticamente.
+
+#### <ins>¿Qué ocurre si se elimina una instancia EC2?</ins>
+
+Si una instancia de Odoo falla o es eliminada por el Auto Scaling Group, los archivos y los datos de la empresa seguirán estando disponibles en EFS y RDS.
+
+El Auto Scaling Group podrá crear una nueva instancia utilizando la configuración guardada en el Launch Template.
+
+Durante su arranque, la nueva instancia instalará los componentes necesarios, montará el sistema de archivos EFS y se conectará a la base de datos PostgreSQL.
+
+Una vez que esté funcionando correctamente y supere las comprobaciones del balanceador, podrá empezar a recibir peticiones de los usuarios.
+
+Gracias a esta separación, los servidores de Odoo se podrán sustituir sin que la información de la empresa dependa del almacenamiento local de una instancia concreta.
+
+#### <ins>Alta disponibilidad y copias de seguridad</ins>
+
+Aunque EFS y RDS Multi-AZ permiten mejorar la disponibilidad de los datos, esto no significa que no sean necesarias las copias de seguridad.
+
+Por ejemplo, si un usuario elimina una factura por error, disponer de una instancia de respaldo de RDS no garantiza que se pueda recuperar esa información, ya que los cambios también se replican.
+
+Por ello, en un entorno real sería recomendable configurar copias de seguridad periódicas tanto de la base de datos como del sistema de archivos.
 
 ### 1.9. Estimación de costes
 
