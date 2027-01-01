@@ -550,7 +550,74 @@ Por ejemplo, si un usuario elimina una factura por error, disponer de una instan
 
 Por ello, en un entorno real sería recomendable configurar copias de seguridad periódicas tanto de la base de datos como del sistema de archivos.
 
+
 ### 1.9. Estimación de costes
+
+Para conocer cuánto costaría mantener esta infraestructura en funcionamiento, he utilizado AWS Pricing Calculator. Esta herramienta permite calcular el precio aproximado de los servicios de AWS antes de contratarlos.
+
+He seleccionado la región de Europa (España) y he realizado la estimación suponiendo que la infraestructura estará funcionando las 24 horas del día durante todo el mes.
+
+#### <ins>Configuración de la estimación</ins>
+
+Para realizar el cálculo he tenido en cuenta los siguientes recursos:
+
+- Dos instancias EC2 de tipo t3.small para ejecutar Odoo 19, con 20 GB de almacenamiento EBS por instancia.
+- Una instancia EC2 de tipo t3.micro para el Bastion Host, con 8 GB de almacenamiento EBS.
+- Una base de datos RDS PostgreSQL de tipo db.t3.micro con 20 GB de almacenamiento y configuración Multi-AZ.
+- Un sistema de archivos EFS con 10 GB de almacenamiento compartido.
+- Un Application Load Balancer para repartir las peticiones entre las instancias de Odoo.
+- Un NAT Gateway para permitir la salida a Internet de las instancias privadas.
+- Cuatro direcciones IPv4 públicas estimadas y la transferencia de datos de la infraestructura.
+
+He elegido el modelo de pago bajo demanda, ya que no es necesario contratar los servicios durante un periodo de tiempo determinado.
+
+Para los servicios que dependen del tráfico y del almacenamiento he utilizado valores aproximados, ya que todavía no conozco el uso real que tendrá la aplicación.
+
+#### <ins>Tabla de costes mensuales</ins>
+
+| Servicio | Configuración | Coste mensual |
+| --- | --- | ---: |
+| Amazon EC2 | 2 instancias t3.small con EBS | 36,81 USD |
+| Amazon EC2 | Bastion Host t3.micro con EBS | 9,02 USD |
+| Amazon RDS | PostgreSQL Multi-AZ, 20 GB | 33,55 USD |
+| Amazon EFS | 10 GB de almacenamiento compartido | 3,95 USD |
+| Elastic Load Balancing | 1 Application Load Balancer | 19,57 USD |
+| Amazon VPC | NAT Gateway, direcciones IPv4 y transferencia de datos | 55,99 USD |
+| **Total mensual** | | **158,89 USD** |
+
+El resultado de la estimación es el siguiente:
+
+- Coste inicial: 0,00 USD.
+- Coste mensual: 158,89 USD.
+- Coste anual: 1.906,68 USD.
+
+#### <ins>Justificación de los costes</ins>
+
+Uno de los mayores gastos de la infraestructura corresponde a la parte de red, principalmente por el NAT Gateway y las direcciones IP públicas.
+
+He decidido utilizar un único NAT Gateway en la zona de disponibilidad A para reducir el coste. Aunque disponer de uno en cada zona mejoraría la disponibilidad de la salida a Internet, también aumentaría el precio mensual.
+
+En la calculadora aparecen algunos campos obligatorios relacionados con el NAT Gateway regional. Sin embargo, este recurso no forma parte de mi diseño y su coste aparece como 0,00 USD.
+
+La base de datos también supone una parte importante del presupuesto debido a la configuración Multi-AZ. Considero que este gasto está justificado, ya que permite disponer de una instancia de respaldo en caso de que falle la principal.
+
+Otros elementos como las subredes, las tablas de rutas, los grupos de seguridad y el Auto Scaling Group no tienen un coste fijo adicional por su creación.
+
+#### <ins>Enlace y captura de la estimación</ins>
+
+La estimación completa se puede consultar en el siguiente enlace:
+
+[Consultar estimación en AWS Pricing Calculator](https://calculator.aws/#/estimate?id=41aee783d7915749885f36cc23efa6caf6ce45fe)
+
+![Estimación de costes de la infraestructura AWS](AWScostes/estimacion-costes-aws.png.png)
+
+#### <ins>Conclusión de la estimación</ins>
+
+El coste aproximado de mantener la infraestructura funcionando durante todo el mes sería de 158,89 USD.
+
+Este precio podría variar dependiendo del número de usuarios, la cantidad de datos almacenados y el tráfico que reciba la aplicación. También podría aumentar si el Auto Scaling Group necesita crear más instancias EC2, ya que el cálculo se ha realizado con dos instancias funcionando de forma habitual.
+
+Esta estimación no incluye impuestos ni posibles descuentos o créditos de AWS Academy. Su finalidad es conocer cuánto costaría mantener esta arquitectura en un entorno real.
 
 ## Fase 2. Capa de red y seguridad
 
